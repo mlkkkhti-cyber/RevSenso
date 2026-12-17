@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Gauge, Sparkles, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight } from 'lucide-react';
+import { Gauge, Sparkles, ChevronLeft, ChevronRight, ToggleLeft, ToggleRight, Zap, Flame } from 'lucide-react';
 import { TransmissionMode } from '../types';
 
 interface TransmissionConsoleProps {
@@ -101,15 +101,22 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
     };
   }, [gasPressed, brakePressed, throttle, brake, onThrottleChange, onBrakeChange]);
 
+  // Trigger quick rev to specific percentage and smooth release
+  const triggerBlipPercentage = (pct: number) => {
+    onThrottleChange(pct);
+    setTimeout(() => onThrottleChange(0), 220);
+  };
+
   return (
     <div className="bg-neutral-900/90 rounded-2xl border border-neutral-800 p-5 shadow-2xl backdrop-blur-md flex flex-col justify-between">
       {/* Top Header: Mode & Shifter Controls */}
       <div className="flex items-center justify-between pb-3 border-b border-neutral-800">
         <div>
           <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block">
-            TRANSMISSION CONTROL
+            CLICKABLE ON-SCREEN THROTTLE
           </span>
-          <span className="text-sm font-black text-white font-mono">
+          <span className="text-sm font-black text-white font-mono flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-emerald-400" />
             {transmissionMode === 'AUTO' ? 'AUTOMATIC DCT' : 'MANUAL SEQUENTIAL'}
           </span>
         </div>
@@ -118,7 +125,7 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
         <button
           type="button"
           onClick={onToggleMode}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-neutral-200 border border-neutral-700 transition"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-xs font-bold text-neutral-200 border border-neutral-700 transition cursor-pointer"
         >
           {transmissionMode === 'AUTO' ? (
             <ToggleRight className="w-4 h-4 text-emerald-400" />
@@ -129,13 +136,51 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
         </button>
       </div>
 
+      {/* On-Screen Touch Throttle Preset Blip Buttons */}
+      <div className="my-3">
+        <span className="text-[10px] text-neutral-400 font-mono uppercase font-bold block mb-1.5">
+          Tap Screen to Rev Instantly:
+        </span>
+        <div className="grid grid-cols-4 gap-2">
+          <button
+            type="button"
+            onClick={() => triggerBlipPercentage(30)}
+            className="py-2 px-2 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 rounded-xl text-xs font-bold border border-neutral-700 transition text-center cursor-pointer shadow"
+          >
+            +30% Blip
+          </button>
+          <button
+            type="button"
+            onClick={() => triggerBlipPercentage(60)}
+            className="py-2 px-2 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-amber-300 rounded-xl text-xs font-bold border border-neutral-700 transition text-center cursor-pointer shadow"
+          >
+            +60% Half-Gas
+          </button>
+          <button
+            type="button"
+            onClick={() => triggerBlipPercentage(85)}
+            className="py-2 px-2 bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-orange-400 rounded-xl text-xs font-bold border border-neutral-700 transition text-center cursor-pointer shadow"
+          >
+            +85% Power
+          </button>
+          <button
+            type="button"
+            onClick={onQuickBlip}
+            className="py-2 px-2 bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 active:scale-95 text-white rounded-xl text-xs font-black transition text-center cursor-pointer shadow flex items-center justify-center gap-1"
+          >
+            <Flame className="w-3.5 h-3.5 fill-current" />
+            100% WOT Pop!
+          </button>
+        </div>
+      </div>
+
       {/* Paddle Shifters */}
-      <div className="grid grid-cols-2 gap-3 my-3">
+      <div className="grid grid-cols-2 gap-3 my-1">
         {/* Downshift Paddle */}
         <button
           type="button"
           onClick={onDownshift}
-          className="py-3 px-4 bg-gradient-to-b from-neutral-800 to-neutral-900 hover:from-neutral-700 hover:to-neutral-800 active:scale-95 text-white rounded-xl border border-neutral-700 font-bold text-xs flex items-center justify-center gap-2 transition shadow"
+          className="py-2.5 px-4 bg-gradient-to-b from-neutral-800 to-neutral-900 hover:from-neutral-700 hover:to-neutral-800 active:scale-95 text-white rounded-xl border border-neutral-700 font-bold text-xs flex items-center justify-center gap-2 transition shadow cursor-pointer"
           title="Downshift with Rev-Match Throttle Blip (Hotkey: Q)"
         >
           <ChevronLeft className="w-4 h-4 text-amber-400" />
@@ -146,7 +191,7 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
         <button
           type="button"
           onClick={onUpshift}
-          className="py-3 px-4 bg-gradient-to-b from-neutral-800 to-neutral-900 hover:from-neutral-700 hover:to-neutral-800 active:scale-95 text-white rounded-xl border border-neutral-700 font-bold text-xs flex items-center justify-center gap-2 transition shadow"
+          className="py-2.5 px-4 bg-gradient-to-b from-neutral-800 to-neutral-900 hover:from-neutral-700 hover:to-neutral-800 active:scale-95 text-white rounded-xl border border-neutral-700 font-bold text-xs flex items-center justify-center gap-2 transition shadow cursor-pointer"
           title="Upshift with DSG Exhaust Crackle (Hotkey: E)"
         >
           <span>Upshift [+] [E]</span>
@@ -154,7 +199,7 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
         </button>
       </div>
 
-      {/* Interactive Dual Pedal Box: Brake (Left) + Gas (Right) */}
+      {/* Interactive Dual Pedal Box: Click & Hold on Screen */}
       <div className="flex items-center justify-center gap-6 my-2 select-none">
         {/* Brake Pedal */}
         <div className="flex flex-col items-center">
@@ -187,7 +232,7 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
           <span className="text-[10px] font-mono text-neutral-400 mt-1">{Math.round(brake)}%</span>
         </div>
 
-        {/* Gas / Throttle Pedal */}
+        {/* Gas / Throttle Pedal - TAP & HOLD */}
         <div className="flex flex-col items-center">
           <button
             type="button"
@@ -196,10 +241,10 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
             onMouseLeave={() => setGasPressed(false)}
             onTouchStart={() => setGasPressed(true)}
             onTouchEnd={() => setGasPressed(false)}
-            className={`w-28 h-44 rounded-2xl border-2 transition-transform duration-75 flex flex-col items-center justify-between p-3 cursor-pointer shadow-xl ${
+            className={`w-32 h-44 rounded-2xl border-2 transition-transform duration-75 flex flex-col items-center justify-between p-3 cursor-pointer shadow-2xl ${
               gasPressed || throttle > 10
-                ? 'scale-95 border-emerald-500 shadow-emerald-500/30'
-                : 'border-neutral-700 hover:border-neutral-600'
+                ? 'scale-95 border-emerald-500 shadow-[0_0_30px_rgba(16,185,129,0.4)]'
+                : 'border-neutral-700 hover:border-emerald-600'
             }`}
             style={{
               background: 'linear-gradient(180deg, #1f2937 0%, #111827 60%, #030712 100%)',
@@ -216,29 +261,17 @@ export const TransmissionConsole: React.FC<TransmissionConsoleProps> = ({
               ))}
             </div>
             <div className="text-center">
-              <span className="text-[11px] font-black tracking-widest text-emerald-400 uppercase block">
-                {gasPressed ? 'FULL THROTTLE' : 'GAS PEDAL'}
+              <span className="text-xs font-black tracking-widest text-emerald-400 uppercase block">
+                {gasPressed ? 'FULL THROTTLE!' : 'TAP & HOLD TO REV'}
               </span>
-              <span className="text-[9px] text-neutral-400 font-mono">[SPACE / W]</span>
+              <span className="text-[9px] text-neutral-400 font-mono">[CLICK / SPACEBAR]</span>
             </div>
-            <div className="w-12 h-2.5 bg-neutral-800 rounded-t-sm" />
+            <div className="w-14 h-2.5 bg-neutral-800 rounded-t-sm" />
           </button>
-          <span className="text-[10px] font-mono text-emerald-400 font-bold mt-1">
-            {Math.round(throttle)}%
+          <span className="text-xs font-mono text-emerald-400 font-black mt-1">
+            {Math.round(throttle)}% PRESSED
           </span>
         </div>
-      </div>
-
-      {/* Quick Rev Blip Button */}
-      <div className="pt-2 border-t border-neutral-800">
-        <button
-          type="button"
-          onClick={onQuickBlip}
-          className="w-full py-2.5 px-3 bg-neutral-800 hover:bg-neutral-700 text-amber-300 rounded-xl text-xs font-bold border border-neutral-700 transition flex items-center justify-center gap-2 shadow"
-        >
-          <Sparkles className="w-4 h-4 text-amber-400" />
-          Quick Overrun Rev Blip (Pops &amp; Bangs) [B]
-        </button>
       </div>
     </div>
   );

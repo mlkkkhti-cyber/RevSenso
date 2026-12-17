@@ -10,10 +10,8 @@ import {
   Flame,
   Zap,
   Play,
-  Sparkles,
   Sliders,
   Smartphone,
-  Cpu,
   Usb,
 } from 'lucide-react';
 import { SoundProfileId, SoundProfile, TransmissionMode, SoundTuningParams, NativeCarTelemetry } from './types';
@@ -365,7 +363,7 @@ export default function App() {
   const activeProfileData = SOUND_PROFILES.find((p) => p.id === selectedProfile) || SOUND_PROFILES[0];
 
   return (
-    <div className="min-h-screen bg-[#07080b] text-neutral-100 flex flex-col font-sans antialiased selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen bg-[#07080b] text-neutral-100 flex flex-col font-sans antialiased selection:bg-blue-600 selection:text-white relative">
       {/* Top Main Navigation Bar */}
       <header className="sticky top-0 z-40 bg-neutral-950/90 backdrop-blur-md border-b border-neutral-800/80 px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-4">
         {/* Brand Logo & Status */}
@@ -383,7 +381,7 @@ export default function App() {
               </span>
             </div>
             <p className="text-[11px] text-neutral-400">
-              Direct Car Speed &amp; Acceleration Engine Sound Synthesizer
+              Direct Car Speed &amp; On-Screen Clickable Throttle Audio Synthesizer
             </p>
           </div>
         </div>
@@ -449,7 +447,7 @@ export default function App() {
             <button
               type="button"
               onClick={handleStartAudio}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-black shadow-lg shadow-emerald-500/20 hover:scale-105 transition"
+              className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white text-xs font-black shadow-lg shadow-emerald-500/20 hover:scale-105 transition cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               <span>Turn On Audio</span>
@@ -459,7 +457,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSelectedProfile(selectedProfile === 'mute' ? 'v8' : 'mute')}
-                className="text-neutral-400 hover:text-white transition"
+                className="text-neutral-400 hover:text-white transition cursor-pointer"
                 title={selectedProfile === 'mute' ? 'Unmute' : 'Mute'}
               >
                 {selectedProfile === 'mute' ? (
@@ -477,7 +475,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowGuide(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-neutral-300 transition"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-xs font-semibold text-neutral-300 transition cursor-pointer"
           >
             <HelpCircle className="w-4 h-4 text-blue-400" />
             <span className="hidden sm:inline">Guide</span>
@@ -494,12 +492,12 @@ export default function App() {
               <div className="bg-gradient-to-r from-emerald-950/60 via-neutral-900 to-blue-950/60 border border-emerald-500/30 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-lg">
                 <div className="flex items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    <Sparkles className="w-5 h-5" />
+                    <Zap className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-white">Native Android Auto Engine Ready</h3>
+                    <h3 className="text-sm font-bold text-white">Clickable On-Screen Throttle Ready</h3>
                     <p className="text-xs text-neutral-300">
-                      <strong>Zero OBD2 adapter required!</strong> Click &quot;Turn On Audio&quot; to synthesize realistic V8, V10, 2JZ, Flat-6 GT3, or Rotary exhaust tones directly from your car&apos;s speed and acceleration!
+                      <strong>Zero OBD2 adapter required!</strong> Click &quot;Turn On Audio&quot; to synthesize realistic V8, V10, 2JZ, Flat-6 GT3, or Rotary exhaust tones directly by clicking the screen or driving!
                     </p>
                   </div>
                 </div>
@@ -594,7 +592,7 @@ export default function App() {
                   className="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-black text-xs font-black rounded-xl transition text-center shadow flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-4 h-4" />
-                  Download AutoThrottle v1.0 Release APK &rarr;
+                  Download AutoThrottle v1.0.0 Release APK &rarr;
                 </button>
               </div>
             </div>
@@ -613,7 +611,7 @@ export default function App() {
                   Select From 9 Engine Sound Profiles
                 </h3>
                 <span className="text-xs text-neutral-500 font-mono">
-                  Synthesized in real-time from vehicle road speed &amp; acceleration
+                  Synthesized in real-time from vehicle road speed &amp; on-screen throttle
                 </span>
               </div>
 
@@ -684,7 +682,11 @@ export default function App() {
               isSimulator={true}
               onToggleSimulator={() => {}}
               isConnected={true}
-              statusMessage="Android Auto CarHardwareManager (USB Link Active)"
+              statusMessage="Android Auto (Touchscreen Rev Active)"
+              onScreenRevBlip={handleQuickBlip}
+              onScreenThrottleHold={(isHolding) => setThrottle(isHolding ? 100 : 0)}
+              onScreenUpshift={handleUpshift}
+              onScreenDownshift={handleDownshift}
             />
           </div>
         )}
@@ -700,6 +702,23 @@ export default function App() {
         )}
       </main>
 
+      {/* Floating On-Screen Quick Rev Button (Visible across all tabs!) */}
+      <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2">
+        <button
+          type="button"
+          onMouseDown={() => setThrottle(100)}
+          onMouseUp={() => setThrottle(0)}
+          onMouseLeave={() => setThrottle(0)}
+          onTouchStart={() => setThrottle(100)}
+          onTouchEnd={() => setThrottle(0)}
+          className="w-16 h-16 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 active:scale-90 text-black font-black flex flex-col items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.6)] cursor-pointer select-none transition border-2 border-white/40"
+          title="Click and Hold to Rev Engine anywhere on screen!"
+        >
+          <Flame className="w-5 h-5 fill-black" />
+          <span className="text-[9px] font-black uppercase tracking-tighter">REV</span>
+        </button>
+      </div>
+
       {/* Setup Guide Modal */}
       <SetupGuideModal isOpen={showGuide} onClose={() => setShowGuide(false)} />
 
@@ -707,21 +726,21 @@ export default function App() {
       <footer className="border-t border-neutral-800/80 bg-neutral-950 px-6 py-3 text-center text-xs text-neutral-500 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-emerald-500" />
-          <span>AutoThrottle v1.0 • Native Android Auto Car Hardware (Zero External Dongles)</span>
+          <span>AutoThrottle v1.0.0 • On-Screen Clickable Throttle &amp; Native Android Auto</span>
         </div>
         <div className="flex items-center gap-4">
           <button
             type="button"
             onClick={() => setActiveTab('apk')}
-            className="hover:text-white text-emerald-400 font-black transition"
+            className="hover:text-white text-emerald-400 font-black transition cursor-pointer"
           >
-            Download Release APK v1.0
+            Download Release APK v1.0.0
           </button>
           <span>•</span>
           <button
             type="button"
             onClick={() => setActiveTab('code')}
-            className="hover:text-neutral-300 transition"
+            className="hover:text-neutral-300 transition cursor-pointer"
           >
             Source Code
           </button>
