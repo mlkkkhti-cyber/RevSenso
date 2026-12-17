@@ -1,0 +1,6 @@
+{
+  "name": "AutoThrottle OBD2 & Android Auto Sound Engine",
+  "description": "Live OBD2 Bluetooth engine sound generator and Android Auto dashboard with V8, V10, Turbo Rally, and Sci-Fi audio engine simulation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
